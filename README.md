@@ -82,8 +82,11 @@ not hit the network.
 - Favorites are stored on-device only; there is no sync.
 - Only the first image of a recipe is used; details come from the feed
   response (no separate detail request).
-- The Android `applicationId` is still `com.example.tito_eats` and release
-  builds are signed with debug keys; set your own before publishing.
+- The app/bundle id is `com.titoeats.app` on all platforms; change it if you
+  publish under a different identity. Android release builds are signed with
+  the debug keys because a release keystore is private and cannot be
+  committed; add your own signing config before publishing.
 - `pubspec.lock` has not been regenerated for `shared_preferences`; run
   `flutter pub get` once.
-- The `linux/` and `windows/` CMake files keep Flutter's generated TODO notes.
+- The `linux/` and `windows/` CMake files keep a Flutter-generated TODO note
+  that belongs to the Flutter tool, not this app.

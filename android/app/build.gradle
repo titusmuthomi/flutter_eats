@@ -44,7 +44,7 @@ android {
 
     defaultConfig {
         // Placeholder application ID; change it before publishing (https://developer.android.com/studio/build/application-id.html).
-        applicationId "com.example.tito_eats"
+        applicationId "com.titoeats.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-build-configuration.
         minSdkVersion flutter.minSdkVersion
