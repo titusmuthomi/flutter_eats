@@ -46,7 +46,7 @@ flutter run --dart-define=RAPIDAPI_KEY=<your_key>
 
 ### Using the flutter-eats-api server
 
-Start the Express server, then point the app at it. The server must serve
+The sibling repository `flutter-eats-api` can serve as `API_BASE_URL`. Start the Express server, then point the app at it. The server must serve
 `/feeds/list?q=` and return the Yummly feed shape
 (`{"feed": [{"content": {"details": {...}}}]}`).
 
@@ -68,3 +68,22 @@ flutter pub get
 flutter analyze
 flutter test
 ```
+
+## Tests
+
+`test/widget_test.dart` covers the app shell, `RecipeCard`, the detail page,
+`Recipe` parsing and map round-trip, `RecipeApi.parseFeed`, and
+`FavoritesController` persistence (using mocked `shared_preferences`). Tests do
+not hit the network.
+
+## Known limitations
+
+- Search runs on submit only (no debounce or suggestions) and is not persisted.
+- Favorites are stored on-device only; there is no sync.
+- Only the first image of a recipe is used; details come from the feed
+  response (no separate detail request).
+- The Android `applicationId` is still `com.example.tito_eats` and release
+  builds are signed with debug keys; set your own before publishing.
+- `pubspec.lock` has not been regenerated for `shared_preferences`; run
+  `flutter pub get` once.
+- The `linux/` and `windows/` CMake files keep Flutter's generated TODO notes.
