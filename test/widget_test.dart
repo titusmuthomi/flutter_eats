@@ -1,30 +1,49 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tito_eats/main.dart';
+import 'package:tito_eats/models/recipe.dart';
+import 'package:tito_eats/views/widgets/recipe_card.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('App shows title and loading indicator', (tester) async {
     await tester.pumpWidget(const MyApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text("Tito's Kitchen"), findsOneWidget);
+    expect(find.byIcon(Icons.restaurant_menu), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('RecipeCard shows recipe info', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(
+        body: RecipeCard(
+          title: 'Chicken Soup',
+          cookTime: '30 min',
+          rating: '4.5',
+          thumbnailUrl: '',
+        ),
+      ),
+    ));
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Chicken Soup'), findsOneWidget);
+    expect(find.text('4.5'), findsOneWidget);
+    expect(find.text('30 min'), findsOneWidget);
+  });
+
+  test('Recipe.fromJson parses API details', () {
+    final recipe = Recipe.fromJson({
+      'name': 'Chicken Soup',
+      'images': [
+        {'hostedLargeUrl': 'https://example.com/a.jpg'}
+      ],
+      'rating': 4,
+      'totalTime': '30 min',
+    });
+
+    expect(recipe.name, 'Chicken Soup');
+    expect(recipe.images, 'https://example.com/a.jpg');
+    expect(recipe.rating, 4.0);
+    expect(recipe.totalTime, '30 min');
   });
 }

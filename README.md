@@ -1,16 +1,13 @@
 # tito_eats
 
-A new Flutter project.
+A Flutter 101 project that loads chicken soup recipes (Yummly via RapidAPI) into a list UI.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+Get a RapidAPI key for `yummly2.p.rapidapi.com` and pass it at build time:
 
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+flutter pub get
+flutter run --dart-define=RAPIDAPI_KEY=<your_key>
+flutter test
+```

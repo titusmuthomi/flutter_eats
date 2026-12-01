@@ -18,11 +18,11 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.deepOrange,
         primaryColor: Colors.white,
-        textTheme: TextTheme(
+        textTheme: const TextTheme(
           bodyText2: TextStyle(color: Colors.white),
         ),
       ),
-      home: HomePage(),
+      home: const HomePage(),
     );
   }
 }

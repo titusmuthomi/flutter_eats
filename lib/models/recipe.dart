@@ -14,9 +14,9 @@ class Recipe {
     //returns recipe as instance
     return Recipe(
         name: json['name'] as String,
-        images: json['images'][0]['hostedLargeUrl'] as String, //convert array
-        rating: json['rating'] as double,
-        totalTime: json['totalTime'] as String);
+        images: json['images'][0]['hostedLargeUrl'] as String, //first image
+        rating: (json['rating'] as num?)?.toDouble() ?? 0.0,
+        totalTime: (json['totalTime'] as String?) ?? 'N/A');
   }
 
   static List<Recipe> recipesFromSnapshot(List snapshot) {

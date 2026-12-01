@@ -1,17 +1,21 @@
+import 'package:flutter/material.dart';
 import 'package:tito_eats/models/recipe.api.dart';
 import 'package:tito_eats/models/recipe.dart';
 import 'package:tito_eats/views/widgets/recipe_card.dart';
 
 class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
   @override
   _HomePageState createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
   //integrate api
-  late List<Recipe> _recipes;
+  List<Recipe> _recipes = [];
 
   bool _isLoading = true;
+  String? _error;
 
   @override
   void initState() {
@@ -20,14 +24,21 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> getRecipes() async {
-    _recipes = await RecipeApi.getRecipe();
-    setState(() {
-      _isLoading = false;
-    });
-
-    //test print
-    //print(_recipes);
-    // gets instances
+    try {
+      final recipes = await RecipeApi.getRecipe();
+      if (!mounted) return;
+      setState(() {
+        _recipes = recipes;
+        _error = null;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _isLoading = false;
+      });
+    }
   }
 
   @override
@@ -44,10 +55,31 @@ class _HomePageState extends State<HomePage> {
           ),
         ),
         body: _isLoading
-            ? Center(child: CircularProgressIndicator())
-            // try streambuilder or any other block approach
-            // if loaded show
-            : ListView.builder(
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(22),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_error!, textAlign: TextAlign.center),
+                          const SizedBox(height: 12),
+                          ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                _isLoading = true;
+                                _error = null;
+                              });
+                              getRecipes();
+                            },
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.builder(
                 itemCount: _recipes.length,
                 itemBuilder: (context, index) {
                   return RecipeCard(

@@ -5,7 +5,8 @@ class RecipeCard extends StatelessWidget {
   final String rating;
   final String cookTime;
   final String thumbnailUrl;
-  RecipeCard({
+  const RecipeCard({
+    super.key,
     required this.title,
     required this.cookTime,
     required this.rating,
