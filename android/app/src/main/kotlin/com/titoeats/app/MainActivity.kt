@@ -1,4 +1,4 @@
-package com.example.tito_eats
+package com.titoeats.app
 
 import io.flutter.embedding.android.FlutterActivity
 

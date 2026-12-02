@@ -1,52 +1,56 @@
 import 'dart:convert';
-import 'package:tito_eats/models/recipe.dart';
+
 import 'package:http/http.dart' as http;
+import 'package:tito_eats/config/api_config.dart';
+import 'package:tito_eats/models/recipe.dart';
 
 class RecipeApi {
-  static Future<List<Recipe>> getRecipe() async {
-    var uri = Uri.https(
-        'yummly2.p.rapidapi.com', '/feeds/list', {"q": "chicken soup"});
-
-    final response = await http.get(uri, headers: {
-      "x-rapidapi-key": "b9dcc6a15emshb64b555d4868721p129f71jsn17f883e74772 ",
-      "x-rapidapi-host": "yummly2.p.rapidapi.com",
-      "useQueryString": "true"
-
-      //use own key here
-    });
-
-    //create map data that gets response as data
-
-    Map data = jsonDecode(response.body);
-    List _temp = [];
-
-//loop through data feed
-    for (var i in data['feed']) {
-      _temp.add(i['content']['details']);
+  /// Fetches recipes matching [query] from the configured API.
+  static Future<List<Recipe>> getRecipe({
+    String query = ApiConfig.defaultQuery,
+    http.Client? client,
+  }) async {
+    final headers = <String, String>{};
+    if (ApiConfig.usesRapidApi) {
+      if (ApiConfig.rapidApiKey.isEmpty) {
+        throw Exception(
+            'Missing RapidAPI key. Run with --dart-define=RAPIDAPI_KEY=<key> '
+            'or set --dart-define=API_BASE_URL to your own server.');
+      }
+      headers['x-rapidapi-key'] = ApiConfig.rapidApiKey;
+      headers['x-rapidapi-host'] = Uri.parse(ApiConfig.baseUrl).host;
+      headers['useQueryString'] = 'true';
     }
 
-    return Recipe.recipesFromSnapshot(_temp);
+    final base = Uri.parse(ApiConfig.baseUrl);
+    final uri = base.replace(
+      path: '${base.path.replaceAll(RegExp(r'/+$'), '')}${ApiConfig.feedPath}',
+      queryParameters: {'q': query},
+    );
+
+    final c = client ?? http.Client();
+    try {
+      final response = await c.get(uri, headers: headers);
+      if (response.statusCode != 200) {
+        throw Exception('Failed to load recipes (${response.statusCode})');
+      }
+      return parseFeed(response.body);
+    } finally {
+      if (client == null) c.close();
+    }
+  }
+
+  /// Parses a feed response body into recipes.
+  static List<Recipe> parseFeed(String body) {
+    final data = jsonDecode(body) as Map<String, dynamic>;
+    final details = <dynamic>[];
+    for (final item in (data['feed'] as List? ?? const [])) {
+      final content = item['content'];
+      // Skip feed entries that are not recipes (ads, tracking cards, ...).
+      if (content != null && content['details'] != null) {
+        details.add(content['details']);
+      }
+    }
+    return Recipe.recipesFromSnapshot(details);
   }
 }
-
-
-// get request quey and headers from api
-// const unirest = require("unirest");
-
-// const req = unirest("GET", "https://yummly2.p.rapidapi.com/feeds/auto-complete");
-
-// req.query({
-// 	"q": "chicken soup"
-// });
-
-// req.headers({
-// 	"X-RapidAPI-Key": "b9dcc6a15emshb64b555d4868721p129f71jsn17f883e74772",
-// 	"X-RapidAPI-Host": "yummly2.p.rapidapi.com",
-// 	"useQueryString": true
-// });
-
-// req.end(function (res) {
-// 	if (res.error) throw new Error(res.error);
-
-// 	console.log(res.body);
-// });

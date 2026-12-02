@@ -1,109 +1,104 @@
 import 'package:flutter/material.dart';
+import 'package:tito_eats/models/recipe.dart';
+import 'package:tito_eats/views/widgets/recipe_image.dart';
 
 class RecipeCard extends StatelessWidget {
-  final String title;
-  final String rating;
-  final String cookTime;
-  final String thumbnailUrl;
-  RecipeCard({
-    required this.title,
-    required this.cookTime,
-    required this.rating,
-    required this.thumbnailUrl,
+  final Recipe recipe;
+  final bool isFavorite;
+  final VoidCallback? onTap;
+  final VoidCallback? onFavorite;
+
+  const RecipeCard({
+    super.key,
+    required this.recipe,
+    this.isFavorite = false,
+    this.onTap,
+    this.onFavorite,
   });
+
+  Widget _chip(IconData icon, String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: Colors.black.withOpacity(0.5),
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.yellow, size: 18),
+            const SizedBox(width: 6),
+            Text(text, style: const TextStyle(color: Colors.white)),
+          ],
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-      width: MediaQuery.of(context).size.width,
       height: 180,
       decoration: BoxDecoration(
-        color: Colors.black,
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.6),
-            offset: const Offset(
-              0.0,
-              10.0,
-            ),
-            blurRadius: 10.0,
-            spreadRadius: -6.0,
+            color: Colors.black.withOpacity(0.5),
+            offset: const Offset(0, 10),
+            blurRadius: 10,
+            spreadRadius: -6,
           ),
         ],
-        image: DecorationImage(
-          colorFilter: ColorFilter.mode(
-            Colors.black.withOpacity(0.35),
-            BlendMode.multiply,
-          ),
-          image: NetworkImage(thumbnailUrl),
-          fit: BoxFit.cover,
-        ),
       ),
-      child: Stack(
-        children: [
-          Align(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5.0),
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 19,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(15),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Hero(
+              tag: 'recipe-image-${recipe.id}',
+              child: RecipeImage(url: recipe.images),
+            ),
+            Container(color: Colors.black.withOpacity(0.35)),
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 48),
+                child: Text(
+                  recipe.name,
+                  style: const TextStyle(
+                      fontSize: 19, color: Colors.white, fontWeight: FontWeight.w600),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
                 ),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 2,
-                textAlign: TextAlign.center,
               ),
             ),
-            alignment: Alignment.center,
-          ),
-          Align(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(5),
-                  margin: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.4),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.star,
-                        color: Colors.yellow,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 7),
-                      Text(rating),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(5),
-                  margin: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.4),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.schedule,
-                        color: Colors.yellow,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 7),
-                      Text(cookTime),
-                    ],
-                  ),
-                )
-              ],
+            Positioned(
+              left: 10,
+              bottom: 10,
+              child: _chip(Icons.star, recipe.rating.toStringAsFixed(1)),
             ),
-            alignment: Alignment.bottomLeft,
-          ),
-        ],
+            Positioned(
+              right: 10,
+              bottom: 10,
+              child: _chip(Icons.schedule, recipe.totalTime),
+            ),
+            Positioned(
+              top: 2,
+              right: 2,
+              child: IconButton(
+                tooltip: isFavorite ? 'Remove from favorites' : 'Add to favorites',
+                onPressed: onFavorite,
+                icon: Icon(
+                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                  color: isFavorite ? Colors.redAccent : Colors.white,
+                ),
+              ),
+            ),
+            Material(
+              type: MaterialType.transparency,
+              child: InkWell(onTap: onTap),
+            ),
+          ],
+        ),
       ),
     );
   }

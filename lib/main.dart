@@ -17,12 +17,8 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.deepOrange,
-        primaryColor: Colors.white,
-        textTheme: TextTheme(
-          bodyText2: TextStyle(color: Colors.white),
-        ),
       ),
-      home: HomePage(),
+      home: const HomePage(),
     );
   }
 }

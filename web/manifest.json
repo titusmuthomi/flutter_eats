@@ -1,6 +1,6 @@
 {
-    "name": "tito_eats",
-    "short_name": "tito_eats",
+    "name": "Tito Eats",
+    "short_name": "Tito Eats",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
